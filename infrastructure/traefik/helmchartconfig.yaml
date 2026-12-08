@@ -5,6 +5,12 @@ metadata:
   namespace: kube-system
 spec:
   valuesContent: |-
+    # Security pin: k3s v1.37.3+k3s1 bundles Traefik v3.7.19, which is affected by
+    # GHSA-3rh5-223h-cpwr, GHSA-42x2-976f-ph52 and GHSA-9657-c2gv-wjpj (fixed in v3.7.20).
+    # Remove this override once the pinned k3s release bundles Traefik >= v3.7.21.
+    image:
+      repository: traefik
+      tag: v3.7.21
     additionalArguments:
       - "--accesslog=true"
       - "--accesslog.format=json"
