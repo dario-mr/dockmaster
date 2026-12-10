@@ -67,6 +67,29 @@ spec:
               - source_labels: [__meta_kubernetes_namespace]
                 action: replace
                 target_label: namespace
+          # Outbound network latency from the VPS (Host metrics > Network Latency panel).
+          - job_name: blackbox-icmp
+            metrics_path: /probe
+            params:
+              module: [icmp]
+            static_configs:
+              # shortcut: provider gateway IP is specific to the current VPS; update it when moving hosts.
+              - targets: [85.208.9.1]
+                labels:
+                  target_name: provider gateway
+              - targets: [1.1.1.1]
+                labels:
+                  target_name: Cloudflare (1.1.1.1)
+              - targets: [8.8.8.8]
+                labels:
+                  target_name: Google (8.8.8.8)
+            relabel_configs:
+              - source_labels: [__address__]
+                target_label: __param_target
+              - source_labels: [__param_target]
+                target_label: instance
+              - target_label: __address__
+                replacement: blackbox-exporter.observability.svc:9115
     kubelet:
       serviceMonitor:
         kubelet: false
