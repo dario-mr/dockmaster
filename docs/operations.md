@@ -83,6 +83,25 @@ access can fail briefly during that window. Verify afterward with
 Do not add nodes during an upgrade. If an upgrade fails, use the snapshot with
 the [K3s rollback procedure](https://docs.k3s.io/upgrades/roll-back).
 
+### Temporary workaround: gateway-api-crd loop
+
+k3s `v1.37.3` ships a `gateway-api-crd` chart that helm refuses to upgrade
+(`forceConflicts enabled when serverSideApply disabled`), so k3s re-runs the
+`helm-install-gateway-api-crd` job in a loop
+([k3s-io/k3s#15097](https://github.com/k3s-io/k3s/issues/15097)).
+`infrastructure/k3s/gateway-api-crd-helmchartconfig.yaml` overrides
+`forceConflicts: false` and sets `failurePolicy: retry` (the default,
+`reinstall`, would delete the Gateway API CRDs).
+
+On every k3s upgrade, check whether the new release fixes the issue. Once it
+does, delete that file and its entry in `infrastructure/kustomization.yaml`,
+push, and confirm the job completes once instead of looping:
+
+```bash
+kubectl get jobs -n kube-system helm-install-gateway-api-crd
+kubectl get secrets -n kube-system -l owner=helm,name=gateway-api-crd
+```
+
 ## Free Space Maintenance
 
 Run this on a k3s node. The default is a dry run: it reports disk usage and

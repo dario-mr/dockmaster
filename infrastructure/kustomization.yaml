@@ -9,6 +9,7 @@ resources:
   - longhorn/namespace.yaml
   - longhorn/helmrepository.yaml
   - longhorn/helmrelease.yaml
+  - k3s/gateway-api-crd-helmchartconfig.yaml
   - traefik/helmchartconfig.yaml
   - traefik/cors.yaml
   - traefik/default-headers.yaml

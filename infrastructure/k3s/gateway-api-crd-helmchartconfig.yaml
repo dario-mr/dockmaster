@@ -1,0 +1,13 @@
+# shortcut: workaround for https://github.com/k3s-io/k3s/issues/15097 (k3s v1.37.3).
+# The bundled chart sets takeOwnership (forcing --server-side=false) plus forceConflicts,
+# which helm rejects, so k3s retries the gateway-api-crd install job forever.
+# Remove this file (and its kustomization entry) once the k3s pin includes the upstream fix.
+apiVersion: helm.cattle.io/v1
+kind: HelmChartConfig
+metadata:
+  name: gateway-api-crd
+  namespace: kube-system
+spec:
+  forceConflicts: false
+  # Never reinstall: that would delete the Gateway API CRDs and every Gateway/HTTPRoute.
+  failurePolicy: retry
