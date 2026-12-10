@@ -73,7 +73,7 @@ running workloads generally continue. Verify afterward with `k3s --version`,
 
 For this server's current `v1.34.5+k3s1`, run those commands in order and verify
 each hop before continuing. The final command uses the tracked latest pin
-`v1.37.1+k3s1`. The intermediate release checksums are pinned above; the latest
+`v1.37.3+k3s1`. The intermediate release checksums are pinned above; the latest
 release pin and checksum remain the defaults for bootstrap, join, and upgrade.
 
 | Stage | `DOCKMASTER_K3S_VERSION` | Installer SHA256                                                   |
@@ -81,7 +81,7 @@ release pin and checksum remain the defaults for bootstrap, join, and upgrade.
 | 1     | `v1.34.12+k3s1`          | `40b487f0d8ef4f5d1bf422e7bb6228cc7789c40ecc66c5ab067d396bbee9816e` |
 | 2     | `v1.35.9+k3s1`           | `8598e002e61d658fed7b7542fc6d2c66d8da6eae69e088830105d2ee1ffb6d91` |
 | 3     | `v1.36.5+k3s1`           | `46177d4c99440b4c0311b67233823a8e8a2fc09693f6c89af1a7161e152fbfad` |
-| 4     | `v1.37.1+k3s1`           | `ed01f89fd977bf20ac1516bbebf8370bf3ddbaa55dac8aba610956a4c78cc00b` |
+| 4     | `v1.37.3+k3s1`           | `ed01f89fd977bf20ac1516bbebf8370bf3ddbaa55dac8aba610956a4c78cc00b` |
 
 Do not skip a minor version or add nodes during the staged upgrade. If an
 upgrade fails, use the snapshot with the

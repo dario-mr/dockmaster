@@ -23,7 +23,7 @@ Usage:
     Join a worker-only agent node to an existing cluster.
 
 Environment overrides:
-  DOCKMASTER_K3S_VERSION                Override pinned k3s version (default: v1.37.1+k3s1)
+  DOCKMASTER_K3S_VERSION                Override pinned k3s version (default: v1.37.3+k3s1)
   DOCKMASTER_K3S_INSTALL_SCRIPT_SHA256  Override pinned k3s installer SHA256
   K3S_CLUSTER_CIDR                      Pod CIDR allowed through ufw (default: 10.42.0.0/16)
   K3S_SERVICE_CIDR                      Service CIDR allowed through ufw (default: 10.43.0.0/16)
