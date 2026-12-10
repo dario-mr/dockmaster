@@ -63,9 +63,13 @@ elif (( target_minor != current_minor + 1 )); then
 fi
 
 service_exec_start="$(systemctl show k3s --property=ExecStart --value)"
-# shortcut: supports this host's plain server unit; extend if tracked service options change.
+# shortcut: supports the units bootstrap.sh creates; extend if tracked service options change.
 case "$service_exec_start" in
   '{ path=/usr/local/bin/k3s ; argv[]=/usr/local/bin/k3s server ; '*)
+    server_args=(server)
+    ;;
+  '{ path=/usr/local/bin/k3s ; argv[]=/usr/local/bin/k3s server --cluster-init ; '*)
+    server_args=(server --cluster-init)
     ;;
   *)
     echo "[ERROR] The current k3s service has extra or different options; refusing to replace its unit."
@@ -98,7 +102,7 @@ log_step "Saving embedded-etcd snapshot ${snapshot_name}..."
 k3s etcd-snapshot save --name "$snapshot_name"
 
 log_step "Installing pinned k3s ${target_version}..."
-run_verified_k3s_installer server
+run_verified_k3s_installer "${server_args[@]}"
 
 installed_version="$(k3s --version | awk 'NR == 1 { print $3 }')"
 if [[ "$installed_version" != "$target_version" ]]; then

@@ -51,41 +51,37 @@ bash scripts/check-outdated-apps.sh
 ## K3s Upgrade
 
 K3s is pinned to the latest stable release in `scripts/lib/common.sh`. Commit
-and push that pin, then update the server's checkout. The upgrade script uses
-the tracked pin by default, but accepts the existing version and checksum
-environment overrides for one-off intermediate steps:
+and push a new pin, then update the server's checkout and run the upgrade:
 
 ```bash
-sudo env DOCKMASTER_K3S_VERSION='v1.34.12+k3s1' DOCKMASTER_K3S_INSTALL_SCRIPT_SHA256='40b487f0d8ef4f5d1bf422e7bb6228cc7789c40ecc66c5ab067d396bbee9816e' bash scripts/upgrade-k3s.sh
-sudo env DOCKMASTER_K3S_VERSION='v1.35.9+k3s1' DOCKMASTER_K3S_INSTALL_SCRIPT_SHA256='8598e002e61d658fed7b7542fc6d2c66d8da6eae69e088830105d2ee1ffb6d91' bash scripts/upgrade-k3s.sh
-sudo env DOCKMASTER_K3S_VERSION='v1.36.5+k3s1' DOCKMASTER_K3S_INSTALL_SCRIPT_SHA256='46177d4c99440b4c0311b67233823a8e8a2fc09693f6c89af1a7161e152fbfad' bash scripts/upgrade-k3s.sh
+cd /root/dockmaster && git pull --ff-only
 sudo bash scripts/upgrade-k3s.sh
 ```
 
-Follow the [K3s manual upgrade guidance](https://docs.k3s.io/upgrades/manual) and
-upgrade one Kubernetes minor version at a time. The script checks the running
-version and node readiness, saves an embedded-etcd snapshot, verifies the
-current service has only the supported `server` command, installs the pinned
-release with the verified installer, and waits for the node to become Ready.
-The install restarts K3s, so the Kubernetes API will be briefly unavailable;
-running workloads generally continue. Verify afterward with `k3s --version`,
-`kubectl get nodes`, and `flux get kustomizations`.
+The server runs `v1.37.3+k3s1` (upgraded 2026-12-10). Follow the
+[K3s manual upgrade guidance](https://docs.k3s.io/upgrades/manual) and upgrade
+one Kubernetes minor version at a time; the script refuses to skip a minor. For
+an intermediate hop, override the pin and its installer checksum for one run:
 
-For this server's current `v1.34.5+k3s1`, run those commands in order and verify
-each hop before continuing. The final command uses the tracked latest pin
-`v1.37.3+k3s1`. The intermediate release checksums are pinned above; the latest
-release pin and checksum remain the defaults for bootstrap, join, and upgrade.
+```bash
+sudo env DOCKMASTER_K3S_VERSION='v1.X.Y+k3s1' DOCKMASTER_K3S_INSTALL_SCRIPT_SHA256='<sha256 of that tag'"'"'s install.sh>' bash scripts/upgrade-k3s.sh
+```
 
-| Stage | `DOCKMASTER_K3S_VERSION` | Installer SHA256                                                   |
-|-------|--------------------------|--------------------------------------------------------------------|
-| 1     | `v1.34.12+k3s1`          | `40b487f0d8ef4f5d1bf422e7bb6228cc7789c40ecc66c5ab067d396bbee9816e` |
-| 2     | `v1.35.9+k3s1`           | `8598e002e61d658fed7b7542fc6d2c66d8da6eae69e088830105d2ee1ffb6d91` |
-| 3     | `v1.36.5+k3s1`           | `46177d4c99440b4c0311b67233823a8e8a2fc09693f6c89af1a7161e152fbfad` |
-| 4     | `v1.37.3+k3s1`           | `ed01f89fd977bf20ac1516bbebf8370bf3ddbaa55dac8aba610956a4c78cc00b` |
+The script checks the running version and node readiness, saves an
+embedded-etcd snapshot (`dockmaster-pre-upgrade-<timestamp>`), and verifies the
+service runs `k3s server` or `k3s server --cluster-init` (as `bootstrap.sh`
+creates it) with no custom environment or drop-ins. It reinstalls with the same
+flags using the verified installer and waits for the node to become Ready.
 
-Do not skip a minor version or add nodes during the staged upgrade. If an
-upgrade fails, use the snapshot with the
-[K3s rollback procedure](https://docs.k3s.io/upgrades/roll-back).
+The install restarts K3s, so the Kubernetes API will be briefly unavailable and
+the bundled CoreDNS, metrics-server and Traefik roll over within about two
+minutes; running workloads generally continue, but ingress and Flux's GitHub
+access can fail briefly during that window. Verify afterward with
+`k3s --version`, `kubectl get nodes`, `kubectl get pods -A`, and
+`flux get kustomizations`.
+
+Do not add nodes during an upgrade. If an upgrade fails, use the snapshot with
+the [K3s rollback procedure](https://docs.k3s.io/upgrades/roll-back).
 
 ## Free Space Maintenance
 
